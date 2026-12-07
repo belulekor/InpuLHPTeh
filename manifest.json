@@ -1,6 +1,6 @@
 {
   "name": "Input LHP Pabrik Teh",
-  "short_name": "LHP Teh",
+  "short_name": "Input LHP Teh",
   "description": "Aplikasi Input Laporan Harian Produksi (LHP) Pabrik Teh berbasis Google Apps Script",
   "start_url": "./index.html",
   "scope": "./",
