@@ -1,0 +1,19 @@
+# Input LHP Pabrik Teh (PWA — GitHub Pages)
+
+Wrapper Progressive Web App (PWA) untuk aplikasi **Form Input Harian LHP v2** (Google Apps Script).
+
+## Struktur File
+- `index.html` — Halaman utama PWA yang memuat Google Apps Script Web App dalam iframe layar penuh sambil mengirimkan parameter `?o=<origin>` sesuai validasi `doGet(e)` di Apps Script.
+- `manifest.json` — Konfigurasi Web App Manifest agar dapat diinstal di Android, iOS, maupun Desktop.
+- `sw.js` — Service Worker untuk caching aset aplikasi dan penanganan mode offline.
+- `offline.html` — Halaman pemberitahuan saat perangkat kehilangan koneksi internet.
+- `404.html` — Fallback pengalihan otomatis di GitHub Pages.
+- `.nojekyll` — Menonaktifkan pemrosesan Jekyll di GitHub Pages.
+- `icons/` — Paket ikon PWA (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) bertema *simple nature in industrial minimalist*.
+
+## Cara Upload & Deploy ke GitHub Pages
+1. Buka file `index.html`, lalu ganti nilai `GAS_WEB_APP_URL` dengan URL Web App (`/exec`) dari hasil deploy Google Apps Script Anda.
+2. Upload seluruh isi folder ini ke repositori GitHub Anda (misalnya `belulekor.github.io` atau repositori proyek baru).
+3. Buka **Settings > Pages** di repositori GitHub, pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
+4. Pastikan domain GitHub Pages Anda (contoh: `https://belulekor.github.io`) sudah terdaftar pada pengaturan **IFRAME_ORIGINS** di menu Admin aplikasi LHP.
+5. Buka URL GitHub Pages di browser HP/PC, lalu pilih **Install App / Tambahkan ke Layar Utama**.
