@@ -1,4 +1,4 @@
-# Input LHP Pabrik Teh (PWA — GitHub Pages)
+# Input LHP Pabrik (PWA — GitHub Pages)
 
 Wrapper Progressive Web App (PWA) untuk aplikasi **Form Input Harian LHP v2** (Google Apps Script).
 
@@ -17,3 +17,8 @@ Wrapper Progressive Web App (PWA) untuk aplikasi **Form Input Harian LHP v2** (G
 3. Buka **Settings > Pages** di repositori GitHub, pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
 4. Pastikan domain GitHub Pages Anda (contoh: `https://belulekor.github.io`) sudah terdaftar pada pengaturan **IFRAME_ORIGINS** di menu Admin aplikasi LHP.
 5. Buka URL GitHub Pages di browser HP/PC, lalu pilih **Install App / Tambahkan ke Layar Utama**.
+
+
+## Catatan
+- Warna status bar/theme-color mengikuti tema aplikasi di dalam iframe (aplikasi GAS mengirim `postMessage` berisi warna latar); warna terakhir disimpan di localStorage.
+- Nama di layar HP berasal dari `manifest.json` (`name`/`short_name` = Input LHP Pabrik). Pada aplikasi yang sudah terpasang, hapus lalu pasang ulang agar nama baru terbaca.

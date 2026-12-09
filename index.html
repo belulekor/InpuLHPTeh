@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1C5D3C" />
+  <meta name="theme-color" content="#F6F5EC" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B1A12" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="LHP Teh" />
+  <meta name="apple-mobile-web-app-title" content="Input LHP Pabrik" />
+  <meta name="application-name" content="Input LHP Pabrik" />
   <meta name="description" content="Form Input Laporan Harian Produksi (LHP) Pabrik Teh" />
-  <title>Input LHP Teh</title>
+  <title>Input LHP Pabrik</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
@@ -17,6 +20,7 @@
 
   <style>
     :root {
+      color-scheme: light dark;
       --bg: #F6F5EC;
       --surface: #F8F6F1;
       --ink: #14291E;
@@ -25,6 +29,7 @@
       --muted: #616D73;
       --border: #D5D0C3;
     }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0B1A12; --surface: #13261B; --ink: #EEF1E6; --muted: #9BB0A0; --border: #24382B; } }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
@@ -204,7 +209,7 @@
   <div id="splash">
     <img src="./icons/icon.svg" alt="Input LHP Pabrik Teh" />
     <div class="spinner"></div>
-    <div class="splash-title">Input  LHP Pabrik Teh</div>
+    <div class="splash-title">Input LHP Pabrik</div>
     <div class="splash-sub">Memuat aplikasi laporan harian...</div>
   </div>
 
@@ -245,7 +250,7 @@
 
   <!-- Banner Install PWA -->
   <div id="installBar">
-    <span>Pasang <strong>Aplikasi Input LHP Teh</strong> ke layar utama untuk akses cepat.</span>
+    <span>Pasang <strong>Aplikasi Input LHP Pabrik</strong> ke layar utama untuk akses cepat.</span>
     <div class="install-actions">
       <button class="btn-inst" id="installBtn">Pasang</button>
       <button class="btn-close" id="dismissInstallBtn">Nanti</button>
@@ -270,6 +275,25 @@
     const setupModal = document.getElementById("setupModal");
     const originInfo = document.getElementById("originInfo");
     const gasUrlInput = document.getElementById("gasUrlInput");
+
+
+    // Warna status bar mengikuti tema aplikasi di dalam iframe (terang/gelap), memakai warna latar yang sama.
+    const WARNA_KEY = "lhp_warna_tema";
+    function pasangWarna(hex) {
+      if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", hex));
+      document.documentElement.style.setProperty("--bg", hex);
+      document.documentElement.style.backgroundColor = hex;
+      document.body.style.backgroundColor = hex;
+    }
+    try { pasangWarna(localStorage.getItem(WARNA_KEY) || ""); } catch (e) {}
+    window.addEventListener("message", (e) => {
+      if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i.test(e.origin)) return;
+      const d = e.data;
+      if (!d || d.lhp !== "tema" || !/^#[0-9a-f]{6}$/i.test(String(d.bg))) return;
+      pasangWarna(d.bg);
+      try { localStorage.setItem(WARNA_KEY, d.bg); } catch (err) {}
+    });
 
     originInfo.textContent = window.location.origin;
 
