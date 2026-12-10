@@ -13,7 +13,7 @@
   <meta name="description" content="Form Input Laporan Harian Produksi (LHP) Pabrik Teh" />
   <title>Input LHP Pabrik</title>
 
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -161,47 +161,13 @@
     }
     .btn-primary:hover { background: var(--sage-dark); }
 
-    /* PWA Install Banner */
-    #installBar {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 25;
-      max-width: 460px;
-      margin: 0 auto;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--ink);
-      color: #EFECE4;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      font-size: 0.82rem;
-    }
-    #installBar.show { display: flex; }
-    .install-actions { display: flex; gap: 6px; shrink: 0; }
-    .btn-inst {
-      padding: 7px 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--sage);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .btn-close {
-      padding: 7px 10px;
-      border: 1px solid rgba(239, 236, 228, 0.25);
-      border-radius: 8px;
-      background: transparent;
-      color: #EFECE4;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    /* Tombol Pasang (sama dengan aplikasi LHP Pabrik Teh) */
+    :root { --hijau: #1c5d3c; --emas: #d8b24a; }
+    .btn { position: fixed; z-index: 30; border: 1px solid var(--emas); background: var(--hijau); color: #fff; border-radius: 999px; padding: 8px 14px; font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; box-shadow: 0 4px 14px #0005; text-decoration: none; }
+    #ins { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); text-align: left; line-height: 1.25; }
+    #ins .download-arrow { flex: 0 0 auto; color: var(--emas); font-size: 36px; font-weight: 800; line-height: 1; text-shadow: 0 2px 5px #0008; animation: unduh .8s ease-in-out infinite; }
+    @keyframes unduh { 0%, 100% { transform: translateY(-7px) scale(1); } 50% { transform: translateY(7px) scale(1.18); } }
+    #ios { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; background: #fffefa; color: #14291e; border: 1px solid var(--emas); border-radius: 12px; padding: 10px 12px; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 6px 20px #0005; }
   </style>
 </head>
 <body>
@@ -248,14 +214,9 @@
     </div>
   </div>
 
-  <!-- Banner Install PWA -->
-  <div id="installBar">
-    <span>Pasang <strong>Aplikasi Input LHP Pabrik</strong> ke layar utama untuk akses cepat.</span>
-    <div class="install-actions">
-      <button class="btn-inst" id="installBtn">Pasang</button>
-      <button class="btn-close" id="dismissInstallBtn">Nanti</button>
-    </div>
-  </div>
+  <!-- Tombol Pasang Aplikasi (muncul hanya sebelum terpasang) -->
+  <button id="ins" class="btn" type="button" hidden><span>Ingin tampilan lebih cepat,<br>Pasang Aplikasi Input LHP Pabrik</span> <span class="download-arrow" aria-hidden="true">↓</span></button>
+  <div id="ios" hidden>Di iPhone/iPad: ketuk <b>Bagikan</b>, lalu <b>Tambah ke Layar Utama</b>. <a href="#" id="iosx">Tutup</a></div>
 
   <script>
     /**
@@ -268,7 +229,7 @@
      * =========================================================================
      */
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzXNp8GcqX8ipX-8niOhFXm2BeoIP-WRtaker4ESbip5F-bItH3T0BjccoKJZDo1FcilQ/exec";
-    const STORAGE_KEY = "lhp_gas_webapp_url";
+    const STORAGE_KEY = "input_lhp_gas_webapp_url";
 
     const frame = document.getElementById("appFrame");
     const splash = document.getElementById("splash");
@@ -278,14 +239,21 @@
 
 
     // Warna status bar mengikuti tema aplikasi di dalam iframe (terang/gelap), memakai warna latar yang sama.
-    const WARNA_KEY = "lhp_warna_tema";
+    const WARNA_KEY = "input_lhp_warna_tema";
+    const HP = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
+    const HIJAU_TUA = "#0B1A12";
+    function terang(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) >= 110; }
+    // HP: bilah status mengikuti warna latar (terang/gelap). Laptop: baris judul jendela selalu hijau tua.
+    function warnaBar(hex) { return (!HP && terang(hex)) ? HIJAU_TUA : hex; }
     function pasangWarna(hex) {
       if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", hex));
+      const bar = warnaBar(hex);
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bar));
       document.documentElement.style.setProperty("--bg", hex);
       document.documentElement.style.backgroundColor = hex;
       document.body.style.backgroundColor = hex;
     }
+    if (!HP) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", HIJAU_TUA));
     try { pasangWarna(localStorage.getItem(WARNA_KEY) || ""); } catch (e) {}
     window.addEventListener("message", (e) => {
       if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i.test(e.origin)) return;
@@ -359,30 +327,28 @@
       });
     }
 
-    // Prompt Install PWA (Android / Chrome / Edge)
-    let deferredPrompt = null;
-    const installBar = document.getElementById("installBar");
-
+    // Tombol Pasang (Chrome / Edge / Android) - sama dengan aplikasi LHP Pabrik Teh
+    function standalone() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+    let tunda = null;
+    const ins = document.getElementById("ins");
     window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!sessionStorage.getItem("pwa_install_dismissed")) {
-        installBar.classList.add("show");
-      }
+      e.preventDefault(); tunda = e; if (!standalone()) ins.hidden = false;
     });
+    ins.addEventListener("click", () => {
+      if (!tunda) return; tunda.prompt();
+      tunda.userChoice.then(() => { tunda = null; ins.hidden = true; });
+    });
+    window.addEventListener("appinstalled", () => { ins.hidden = true; });
 
-    document.getElementById("installBtn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBar.classList.remove("show");
-    });
-
-    document.getElementById("dismissInstallBtn").addEventListener("click", () => {
-      sessionStorage.setItem("pwa_install_dismissed", "1");
-      installBar.classList.remove("show");
-    });
+    // iPhone/iPad: petunjuk satu kali
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    if (ios && !standalone()) {
+      let sudah = false; try { sudah = localStorage.getItem("input_ios_tips") === "1"; } catch (e) {}
+      if (!sudah) document.getElementById("ios").hidden = false;
+      document.getElementById("iosx").addEventListener("click", (e) => { e.preventDefault(); document.getElementById("ios").hidden = true; try { localStorage.setItem("input_ios_tips", "1"); } catch (x) {} });
+    }
 
     bootApp(resolveGasUrl());
   </script>

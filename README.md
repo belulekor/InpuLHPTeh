@@ -4,7 +4,7 @@ Wrapper Progressive Web App (PWA) untuk aplikasi **Form Input Harian LHP v2** (G
 
 ## Struktur File
 - `index.html` — Halaman utama PWA yang memuat Google Apps Script Web App dalam iframe layar penuh sambil mengirimkan parameter `?o=<origin>` sesuai validasi `doGet(e)` di Apps Script.
-- `manifest.json` — Konfigurasi Web App Manifest agar dapat diinstal di Android, iOS, maupun Desktop.
+- `manifest.webmanifest` — Konfigurasi Web App Manifest agar dapat diinstal di Android, iOS, maupun Desktop.
 - `sw.js` — Service Worker untuk caching aset aplikasi dan penanganan mode offline.
 - `offline.html` — Halaman pemberitahuan saat perangkat kehilangan koneksi internet.
 - `404.html` — Fallback pengalihan otomatis di GitHub Pages.
@@ -21,5 +21,10 @@ Wrapper Progressive Web App (PWA) untuk aplikasi **Form Input Harian LHP v2** (G
 
 ## Catatan
 - Warna status bar/theme-color mengikuti tema aplikasi di dalam iframe (aplikasi GAS mengirim `postMessage` berisi warna latar); warna terakhir disimpan di localStorage.
-- Warna bilah navigasi HP (tombol Back/Home/Recent) tidak bisa diubah dari halaman; Android mengambilnya dari `theme_color` di `manifest.json`, jadi dibuat hijau tetap `#1C5D3C` (sama dengan aplikasi LHP). Setelah mengubah manifest, aplikasi harus dihapus lalu dipasang ulang dari Chrome.
-- Nama di layar HP berasal dari `manifest.json` (`name`/`short_name` = Input LHP Pabrik). Pada aplikasi yang sudah terpasang, hapus lalu pasang ulang agar nama baru terbaca.
+- Warna bilah navigasi HP (tombol Back/Home/Recent) tidak bisa diubah dari halaman; Android mengambilnya dari `theme_color` di `manifest.webmanifest`, jadi dibuat hijau tetap `#1C5D3C` (sama dengan aplikasi LHP). Setelah mengubah manifest, aplikasi harus dihapus lalu dipasang ulang dari Chrome.
+- Nama di layar HP berasal dari `manifest.webmanifest` (`name`/`short_name` = Input LHP Pabrik). Pada aplikasi yang sudah terpasang, hapus lalu pasang ulang agar nama baru terbaca.
+
+## Berdampingan dengan aplikasi LHP Pabrik Teh (satu domain github.io)
+- `manifest.webmanifest` memakai `id` sendiri (`input-lhp-pabrik`). Sebelumnya `id: "./"` sama dengan aplikasi LHP sehingga Chrome menganggap keduanya satu aplikasi.
+- `sw.js` memakai cache berawalan `input-lhp-` dan hanya membuka cache miliknya sendiri. Jangan memakai `caches.match(...)` tanpa `caches.open(...)` karena itu mencari di semua cache satu domain, termasuk milik aplikasi LHP.
+- Warna baris judul jendela di laptop dibuat hijau tua tetap (`#0B1A12`); di HP bilah status tetap mengikuti tema terang/gelap.
