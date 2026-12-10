@@ -162,10 +162,13 @@
     .btn-primary:hover { background: var(--sage-dark); }
 
     /* Tombol Pasang (sama dengan aplikasi LHP Pabrik Teh) */
+    [hidden] { display: none !important; }
     :root { --hijau: #1c5d3c; --emas: #d8b24a; }
-    .btn { position: fixed; z-index: 30; border: 1px solid var(--emas); background: var(--hijau); color: #fff; border-radius: 999px; padding: 8px 14px; font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; box-shadow: 0 4px 14px #0005; text-decoration: none; }
-    #ins { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); text-align: left; line-height: 1.25; }
-    #ins .download-arrow { flex: 0 0 auto; color: var(--emas); font-size: 36px; font-weight: 800; line-height: 1; text-shadow: 0 2px 5px #0008; animation: unduh .8s ease-in-out infinite; }
+    .btn { border: 1px solid var(--emas); background: var(--hijau); color: #fff; border-radius: 999px; padding: 8px 14px; font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; box-shadow: 0 4px 14px #0005; text-decoration: none; }
+    #ins { position: fixed; z-index: 30; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); }
+    #insb { display: flex; align-items: center; gap: 10px; text-align: left; line-height: 1.25; width: 100%; padding-right: 22px; }
+    #insb .download-arrow { flex: 0 0 auto; color: var(--emas); font-size: 36px; font-weight: 800; line-height: 1; text-shadow: 0 2px 5px #0008; animation: unduh .8s ease-in-out infinite; }
+    #insx { position: absolute; top: -7px; right: 4px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--emas); background: #fffefa; color: #14291e; font: 700 14px/20px system-ui, sans-serif; text-align: center; cursor: pointer; box-shadow: 0 2px 6px #0006; }
     @keyframes unduh { 0%, 100% { transform: translateY(-7px) scale(1); } 50% { transform: translateY(7px) scale(1.18); } }
     #ios { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; background: #fffefa; color: #14291e; border: 1px solid var(--emas); border-radius: 12px; padding: 10px 12px; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 6px 20px #0005; }
   </style>
@@ -193,15 +196,15 @@
       <div class="setup-head">
         <img src="./icons/icon.svg" alt="Ikon LHP" />
         <div>
-          <h2>Hubungkan Google Apps Script</h2>
+          <h2>Hubungkan Server Aplikasi</h2>
           <span>Konfigurasi Web App URL (/exec)</span>
         </div>
       </div>
       <p>
-        Masukkan URL hasil Deploy Web App Google Apps Script Anda, atau isi permanen pada variabel
+        Masukkan URL Web App (/exec) aplikasi Anda, atau isi permanen pada variabel
         <strong>GAS_WEB_APP_URL</strong> di dalam file <code>index.html</code>.
       </p>
-      <label for="gasUrlInput">URL Web App Google Apps Script</label>
+      <label for="gasUrlInput">URL Web App</label>
       <input
         id="gasUrlInput"
         type="url"
@@ -215,7 +218,7 @@
   </div>
 
   <!-- Tombol Pasang Aplikasi (muncul hanya sebelum terpasang) -->
-  <button id="ins" class="btn" type="button" hidden><span>Ingin tampilan lebih cepat,<br>Pasang Aplikasi Input LHP Pabrik</span> <span class="download-arrow" aria-hidden="true">↓</span></button>
+  <div id="ins" hidden><button id="insb" class="btn" type="button"><span>Ingin tampilan lebih cepat,<br>Pasang Aplikasi Input LHP Pabrik</span> <span class="download-arrow" aria-hidden="true">↓</span></button><button id="insx" type="button" aria-label="Tutup" title="Tutup">×</button></div>
   <div id="ios" hidden>Di iPhone/iPad: ketuk <b>Bagikan</b>, lalu <b>Tambah ke Layar Utama</b>. <a href="#" id="iosx">Tutup</a></div>
 
   <script>
@@ -304,7 +307,7 @@
     document.getElementById("saveGasUrlBtn").addEventListener("click", () => {
       const val = gasUrlInput.value.trim();
       if (!isValidGasUrl(val)) {
-        alert("URL tidak valid. Pastikan berawalan https://script.google.com/macros/s/... dan berakhiran /exec");
+        alert("URL tidak valid. Pastikan URL Web App lengkap dan berakhiran /exec");
         return;
       }
       localStorage.setItem(STORAGE_KEY, val);
@@ -332,15 +335,23 @@
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
     let tunda = null;
+    const TUTUP_KEY = "input_lhp_pasang_tutup", TUTUP_HARI = 14;
+    function sudahDitutup() {
+      try { const t = +localStorage.getItem(TUTUP_KEY); return t && Date.now() - t < TUTUP_HARI * 864e5; } catch (e) { return false; }
+    }
     const ins = document.getElementById("ins");
     window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault(); tunda = e; if (!standalone()) ins.hidden = false;
+      e.preventDefault(); tunda = e; if (!standalone() && !sudahDitutup()) ins.hidden = false;
     });
-    ins.addEventListener("click", () => {
+    document.getElementById("insb").addEventListener("click", () => {
       if (!tunda) return; tunda.prompt();
       tunda.userChoice.then(() => { tunda = null; ins.hidden = true; });
     });
+    document.getElementById("insx").addEventListener("click", () => {
+      ins.hidden = true; try { localStorage.setItem(TUTUP_KEY, String(Date.now())); } catch (e) {}
+    });
     window.addEventListener("appinstalled", () => { ins.hidden = true; });
+    if (standalone()) ins.hidden = true;
 
     // iPhone/iPad: petunjuk satu kali
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
