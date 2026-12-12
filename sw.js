@@ -6,7 +6,7 @@
    - pencarian cache selalu lewat caches.open(CACHE) agar tidak pernah mengambil berkas aplikasi LHP.
    Setiap kali berkas cangkang diubah, NAIKKAN angka versi agar pengguna menerima pembaruan. */
 const AWALAN = 'input-lhp-';
-const CACHE = AWALAN + 'v5';
+const CACHE = AWALAN + 'v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './offline.html',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

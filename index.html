@@ -240,6 +240,13 @@
     const originInfo = document.getElementById("originInfo");
     const gasUrlInput = document.getElementById("gasUrlInput");
 
+    // Buka ulang di hari yang sama: tanpa splash (aplikasi di dalam iframe langsung menampilkan data terakhir dari browser)
+    const BUKA_KEY = "input_lhp_buka_hari";
+    function hariIni() { const d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    let sudahHariIni = false;
+    try { sudahHariIni = localStorage.getItem(BUKA_KEY) === hariIni(); } catch (e) {}
+    if (sudahHariIni) { splash.style.transition = "none"; splash.classList.add("hide"); }
+
 
     // Warna status bar mengikuti tema aplikasi di dalam iframe (terang/gelap), memakai warna latar yang sama.
     const WARNA_KEY = "input_lhp_warna_tema";
@@ -300,7 +307,7 @@
       frame.src = target.toString();
 
       const hideSplash = () => splash.classList.add("hide");
-      frame.addEventListener("load", hideSplash, { once: true });
+      frame.addEventListener("load", () => { hideSplash(); try { localStorage.setItem(BUKA_KEY, hariIni()); } catch (e) {} }, { once: true });
       setTimeout(hideSplash, 4500);
     }
 
