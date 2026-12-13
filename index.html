@@ -75,6 +75,10 @@
       border-radius: 18px;
       box-shadow: 0 6px 20px rgba(47, 59, 65, 0.10);
     }
+    /* buka ulang di hari yang sama: hanya latar sewarna tema (tanpa logo); pemutar muncul bila lama */
+    #splash.polos img, #splash.polos .splash-title, #splash.polos .splash-sub { display: none; }
+    #splash.polos .spinner { opacity: 0; animation: spin 0.8s linear infinite, muncul 0.3s ease 1.2s forwards; }
+    @keyframes muncul { to { opacity: 1; } }
     .spinner {
       width: 26px;
       height: 26px;
@@ -240,12 +244,13 @@
     const originInfo = document.getElementById("originInfo");
     const gasUrlInput = document.getElementById("gasUrlInput");
 
-    // Buka ulang di hari yang sama: tanpa splash (aplikasi di dalam iframe langsung menampilkan data terakhir dari browser)
+    // Buka ulang di hari yang sama: tanpa logo splash, tetapi bingkai tetap ditutup latar tema sampai aplikasi siap (mencegah layar putih sekilas)
     const BUKA_KEY = "input_lhp_buka_hari";
     function hariIni() { const d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     let sudahHariIni = false;
     try { sudahHariIni = localStorage.getItem(BUKA_KEY) === hariIni(); } catch (e) {}
-    if (sudahHariIni) { splash.style.transition = "none"; splash.classList.add("hide"); }
+    if (sudahHariIni) splash.classList.add("polos");
+    const tutupSplash = () => splash.classList.add("hide");
 
 
     // Warna status bar mengikuti tema aplikasi di dalam iframe (terang/gelap), memakai warna latar yang sama.
@@ -268,6 +273,7 @@
     window.addEventListener("message", (e) => {
       if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i.test(e.origin)) return;
       const d = e.data;
+      if (d && (d.lhp === "ready" || d.lhp === "login")) { tutupSplash(); return; }   // aplikasi sudah tergambar
       if (!d || d.lhp !== "tema" || !/^#[0-9a-f]{6}$/i.test(String(d.bg))) return;
       pasangWarna(d.bg);
       try { localStorage.setItem(WARNA_KEY, d.bg); } catch (err) {}
@@ -306,9 +312,9 @@
       target.searchParams.set("o", window.location.origin);
       frame.src = target.toString();
 
-      const hideSplash = () => splash.classList.add("hide");
-      frame.addEventListener("load", () => { hideSplash(); try { localStorage.setItem(BUKA_KEY, hariIni()); } catch (e) {} }, { once: true });
-      setTimeout(hideSplash, 4500);
+      // penutup dibuka oleh pesan "ready"/"login" dari aplikasi; dua batas waktu di bawah hanya cadangan bila pesan tidak datang
+      frame.addEventListener("load", () => { setTimeout(tutupSplash, 5000); try { localStorage.setItem(BUKA_KEY, hariIni()); } catch (e) {} }, { once: true });
+      setTimeout(tutupSplash, 12000);
     }
 
     document.getElementById("saveGasUrlBtn").addEventListener("click", () => {
